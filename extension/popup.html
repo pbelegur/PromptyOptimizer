@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Prompt Compiler</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      width: 400px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: #333;
+    }
+
+    .container {
+      padding: 20px;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 20px;
+      color: white;
+    }
+
+    .header h1 {
+      font-size: 24px;
+      margin-bottom: 4px;
+    }
+
+    .header p {
+      font-size: 12px;
+      opacity: 0.9;
+    }
+
+    .section {
+      background: white;
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .section h2 {
+      font-size: 14px;
+      color: #667eea;
+      margin-bottom: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .input-group {
+      margin-bottom: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      color: #666;
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+
+    textarea {
+      width: 100%;
+      height: 80px;
+      padding: 10px;
+      border: 1px solid #e0e0e0;
+      border-radius: 6px;
+      font-family: "Courier New", monospace;
+      font-size: 12px;
+      resize: vertical;
+    }
+
+    textarea:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 4px rgba(102, 126, 234, 0.2);
+    }
+
+    .button-group {
+      display: flex;
+      gap: 10px;
+    }
+
+    button {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .btn-primary {
+      background: #667eea;
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: #5568d3;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn-secondary {
+      background: #f0f0f0;
+      color: #333;
+    }
+
+    .btn-secondary:hover {
+      background: #e0e0e0;
+    }
+
+    .result-section {
+      background: white;
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 16px;
+      border-left: 4px solid #667eea;
+    }
+
+    .result-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid #f0f0f0;
+      font-size: 13px;
+    }
+
+    .result-item:last-child {
+      border-bottom: none;
+    }
+
+    .result-label {
+      color: #666;
+    }
+
+    .result-value {
+      color: #667eea;
+      font-weight: bold;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 20px;
+      color: white;
+    }
+
+    .spinner {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 3px solid rgba(255, 255, 255, 0.3);
+      border-radius: 50%;
+      border-top-color: white;
+      animation: spin 1s ease-in-out infinite;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .error {
+      background: #fee;
+      border-left-color: #f44;
+      color: #933;
+      padding: 12px;
+      border-radius: 6px;
+      font-size: 13px;
+    }
+
+    .success {
+      background: #efe;
+      border-left-color: #4a4;
+      color: #393;
+      padding: 12px;
+      border-radius: 6px;
+      font-size: 13px;
+    }
+
+    .feature-list {
+      list-style: none;
+      font-size: 12px;
+      color: #666;
+    }
+
+    .feature-list li {
+      padding: 6px 0;
+      padding-left: 20px;
+      position: relative;
+    }
+
+    .variant-btn {
+      background: #f0f0f0;
+      border: 2px solid #ddd;
+      padding: 8px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 12px;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+
+    .variant-btn:hover {
+      background: #e0e0e0;
+    }
+
+    .variant-btn.active {
+      background: #667eea;
+      color: white;
+      border-color: #667eea;
+    }
+    }
+
+    .feature-list li:before {
+      content: "✓";
+      position: absolute;
+      left: 0;
+      color: #667eea;
+      font-weight: bold;
+    }
+
+    .settings-link {
+      text-align: center;
+      padding: 12px;
+      font-size: 12px;
+    }
+
+    .settings-link a {
+      color: #667eea;
+      text-decoration: none;
+    }
+
+    .settings-link a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>✨ Prompt Compiler</h1>
+      <p>Optimize your prompts to save tokens & improve quality</p>
+    </div>
+
+    <div class="section">
+      <h2>📝 Paste Your Prompt</h2>
+      <div class="input-group">
+        <textarea id="promptInput" placeholder="Paste your ChatGPT prompt here..."></textarea>
+      </div>
+      <div class="button-group">
+        <button class="btn-primary" id="optimizeBtn">Optimize</button>
+        <button class="btn-secondary" id="clearBtn">Clear</button>
+      </div>
+    </div>
+
+    <div id="resultsContainer" style="display: none;">
+      <div class="result-section">
+        <div class="result-item">
+          <span class="result-label">📊 Clarity Score</span>
+          <span class="result-value" id="clarityScore">—</span>
+        </div>
+        <div class="result-item">
+          <span class="result-label">💾 Token Savings</span>
+          <span class="result-value" id="tokenSavings">—</span>
+        </div>
+        <div class="result-item">
+          <span class="result-label">🎯 Recommended LLM</span>
+          <span class="result-value" id="recommendedLLM">—</span>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2>🎯 Choose Your LLM</h2>
+        <div id="variantsContainer" style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px;">
+          <!-- Variant buttons will be inserted here -->
+        </div>
+        <h2 style="margin-top: 16px;">🚀 Optimized Prompt</h2>
+        <textarea id="optimizedPrompt" readonly></textarea>
+        <div class="button-group" style="margin-top: 12px;">
+          <button class="btn-primary" id="copyBtn">Copy</button>
+          <button class="btn-secondary" id="closeBtn">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="loadingContainer" style="display: none;">
+      <div class="loading">
+        <div class="spinner"></div>
+        <p>Optimizing your prompt...</p>
+      </div>
+    </div>
+
+    <div id="messageContainer"></div>
+
+    <div class="section">
+      <h2>💡 Features</h2>
+      <ul class="feature-list">
+        <li>Auto-detect prompt intent</li>
+        <li>Identify gaps & missing info</li>
+        <li>Calculate token savings</li>
+        <li>Quality improvement metrics</li>
+        <li>LLM-specific optimization</li>
+      </ul>
+    </div>
+
+    <div class="settings-link">
+      <a href="javascript:chrome.runtime.openOptionsPage()">⚙️ Settings</a> | 
+      <a href="http://localhost:8000/docs" target="_blank">📚 API Docs</a>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
